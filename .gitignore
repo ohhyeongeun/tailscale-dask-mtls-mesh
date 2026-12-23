@@ -1,0 +1,23 @@
+# Private keys, certificates, and local TLS configs
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+tls-config.json
+*-export/
+ipad-ssh/
+
+# Environment & secrets
+.env
+.env.*
+*.secret
+
+# Logs & Python artifacts
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
