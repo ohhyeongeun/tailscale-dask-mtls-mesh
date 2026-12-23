@@ -13,4 +13,6 @@
 5. **Bind the dashboard to loopback only (`127.0.0.1:8787`):**
    - Access remotely only via SSH local port forwarding (`ssh -L 8787:127.0.0.1:8787 <user>@<scheduler-ip>`).
 6. **Use dual Extended Key Usage (`serverAuth` + `clientAuth`)** on Dask scheduler and worker certificates so bidirectional mTLS (including scheduler-to-worker result gathering) succeeds without disabling verification.
-7. **Always dry-run firewall scripts** before running with `-Apply` in an elevated Administrator shell.
+7. **Always dry-run firewall and SSH hardening scripts** before running with `-Apply` in an elevated Administrator shell.
+8. **Disable SSH password authentication and restrict TCP 22 to Tailscale (`100.64.0.0/10`)** using `scripts/windows/harden-ssh-tailscale-only.ps1` once key-based SSH login is verified.
+9. **Isolate EOL/older Android workers via Tailscale ACLs:** Use `config/tailscale-acl-policy.example.hujson` so workers can only reach `scheduler:8786`, and remove temporary cert copies from Android's shared `Download` folder once copied into private app storage (`~/.secure/dask/`, `chmod 600`).

@@ -1,0 +1,65 @@
+// Example Least-Privilege Tailscale ACL Policy for a Personal mTLS Dask Mesh
+// Replace placeholder Tailscale IPs (100.64.0.x) with your own device IPs, then paste into:
+// https://login.tailscale.com/admin/acls
+{
+  "hosts": {
+    "pc-a":          "100.64.0.10",
+    "pc-b":          "100.64.0.20",
+    "android-termux":"100.64.0.30",
+    "android-eol":   "100.64.0.31",
+    "ipad-monitor":  "100.64.0.40"
+  },
+
+  "acls": [
+    // 1) Workers -> PC-A Dask mTLS Scheduler (TCP 8786 ONLY)
+    //    Older/EOL Android workers are strictly isolated from SSH(22), SMB(445), Dashboard(8787), and peer devices.
+    {
+      "action": "accept",
+      "proto": "tcp",
+      "src": ["pc-b", "android-termux", "android-eol"],
+      "dst": ["pc-a:8786"]
+    },
+
+    // 2) PC-A Scheduler -> Workers mTLS Worker/Nanny ports (8788-8789 ONLY) for result gathering
+    {
+      "action": "accept",
+      "proto": "tcp",
+      "src": ["pc-a"],
+      "dst": [
+        "pc-b:8788-8789",
+        "android-termux:8788-8789",
+        "android-eol:8788-8789"
+      ]
+    },
+
+    // 3) PC-A <-> PC-B SSH administration (22)
+    { "action": "accept", "proto": "tcp", "src": ["pc-a"], "dst": ["pc-b:22"] },
+    { "action": "accept", "proto": "tcp", "src": ["pc-b"], "dst": ["pc-a:22"] },
+
+    // 4) iPad -> PC-A SSH (22, for local 127.0.0.1:8787 dashboard tunnel) & Dask Client (8786)
+    {
+      "action": "accept",
+      "proto": "tcp",
+      "src": ["ipad-monitor"],
+      "dst": ["pc-a:22", "pc-a:8786"]
+    }
+  ],
+
+  "tests": [
+    {
+      "src": "android-eol",
+      "accept": ["pc-a:8786"],
+      "deny":   ["pc-a:22", "pc-a:8787", "pc-a:445", "pc-b:22", "pc-b:8788", "android-termux:8788", "ipad-monitor:22"]
+    },
+    {
+      "src": "pc-a",
+      "accept": ["android-eol:8788", "android-termux:8788", "pc-b:8788", "pc-b:22"],
+      "deny":   ["pc-b:8787", "android-eol:22"]
+    },
+    {
+      "src": "ipad-monitor",
+      "accept": ["pc-a:22", "pc-a:8786"],
+      "deny":   ["pc-a:8787", "android-eol:8788", "pc-b:22"]
+    }
+  ]
+}

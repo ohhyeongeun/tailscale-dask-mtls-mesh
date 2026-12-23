@@ -11,7 +11,8 @@
 param(
     [string]$RepoPath = (Get-Location).Path,
     [string]$CertDir  = "C:\secure\dask",
-    [switch]$SkipPip
+    [switch]$SkipPip,
+    [switch]$SkipDefender
 )
 
 $ErrorActionPreference = "Continue"
@@ -59,6 +60,15 @@ else { Write-Log "WARN" "Firewall rules incomplete; inspect firewall-tailscale-o
 if (-not $SkipPip -and (Get-Command python -ErrorAction SilentlyContinue)) {
     python -m pip install --upgrade --quiet "dask[distributed]" 2>&1 | Out-Null
     Write-Log "OK" "Python/Dask check complete ($(python --version 2>&1))"
+}
+
+if (-not $SkipDefender) {
+    $mp = "C:\Program Files\Windows Defender\MpCmdRun.exe"
+    if (Test-Path $mp) {
+        & $mp -SignatureUpdate 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) { Write-Log "OK" "Microsoft Defender signatures updated" }
+        else { Write-Log "WARN" "Defender signature update exited with code $LASTEXITCODE" }
+    }
 }
 
 Write-Log "INFO" "=== Morning Asset Sync complete (log: $logFile) ==="

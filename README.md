@@ -30,21 +30,26 @@ flowchart LR
 
 ```text
 tailscale-dask-mtls-mesh/
+├── config/
+│   └── tailscale-acl-policy.example.hujson  # Least-privilege Tailscale ACL + built-in tests
 ├── scripts/
 │   ├── certs/
-│   │   ├── init-ca-and-certs.py         # Bootstrap private CA + scheduler/worker mTLS certs
-│   │   └── issue-node-cert.py           # Issue per-device mTLS certs (PC, Android, iPad)
+│   │   ├── init-ca-and-certs.py             # Bootstrap private CA + scheduler/worker mTLS certs
+│   │   ├── issue-node-cert.py               # Issue per-device mTLS certs (PC, Android, iPad)
+│   │   └── one-shot-cert-transfer.py        # Single-client Tailscale-only cert bundle transfer
 │   ├── windows/
-│   │   ├── firewall-tailscale-only.ps1  # Dry-run by default; -Apply enforces Tailscale-only rules
-│   │   ├── start-dask-scheduler.ps1     # One-click mTLS scheduler launcher + status check
-│   │   ├── morning-sync.ps1             # Daily Git, Dask, ACL, and firewall health sync
-│   │   └── register-morning-task.ps1    # Register 08:00 Windows Task Scheduler job
+│   │   ├── firewall-tailscale-only.ps1      # Dry-run by default; -Apply enforces Tailscale-only rules
+│   │   ├── harden-ssh-tailscale-only.ps1    # Key-only OpenSSH + Tailscale-only TCP 22 firewall
+│   │   ├── start-dask-scheduler.ps1         # One-click mTLS scheduler launcher + status check
+│   │   ├── morning-sync.ps1                 # Daily Git, Dask, Defender, ACL, and firewall sync
+│   │   └── register-morning-task.ps1        # Register 08:00 Windows Task Scheduler job
 │   ├── android/
-│   │   └── termux-dask-worker.sh        # Android Termux mTLS Dask worker setup & runner
+│   │   ├── termux-dask-worker.sh            # Android Termux mTLS Dask worker setup & runner
+│   │   └── userland-ubuntu-dask-worker.sh   # Older Android (e.g., Android 10) UserLAnd Ubuntu worker
 │   └── ipad/
-│       └── ish-dashboard-tunnel.sh      # iPad iSH SSH + 127.0.0.1:8787 dashboard tunnel
+│       └── ish-dashboard-tunnel.sh          # iPad iSH SSH + 127.0.0.1:8787 dashboard tunnel
 ├── workloads/
-│   └── monte_carlo_pi.py                # Deterministic sharded Monte Carlo pi demo over mTLS
+│   └── monte_carlo_pi.py                    # Deterministic sharded Monte Carlo pi demo over mTLS
 ├── SECURITY.md
 └── LICENSE
 ```
