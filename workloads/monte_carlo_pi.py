@@ -8,11 +8,10 @@ import hashlib
 import json
 import math
 import random
-from typing import Dict, List, Optional
 
 
 def derive_shard_seed(base_seed: int, shard_index: int) -> int:
-    digest = hashlib.sha256(f"{base_seed}:{shard_index}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{base_seed}:{shard_index}".encode()).digest()
     return int.from_bytes(digest[:8], "big")
 
 
@@ -27,7 +26,9 @@ def estimate_shard_hits(seed: int, samples: int) -> int:
     return hits
 
 
-def run_dask(total_samples: int, shards: int, scheduler: str, ca: str, cert: str, key: str) -> Dict[str, object]:
+def run_dask(
+    total_samples: int, shards: int, scheduler: str, ca: str, cert: str, key: str
+) -> dict[str, object]:
     if not scheduler.startswith("tls://"):
         raise ValueError("scheduler URL must start with 'tls://' for mTLS security")
     from dask.distributed import Client
@@ -59,7 +60,7 @@ def run_dask(total_samples: int, shards: int, scheduler: str, ca: str, cert: str
     }
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Deterministic Monte Carlo pi demo for Dask mTLS.")
     parser.add_argument("--samples", type=int, default=100000)
     parser.add_argument("--shards", type=int, default=4)
@@ -68,7 +69,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--cert", required=True)
     parser.add_argument("--key", required=True)
     args = parser.parse_args(argv)
-    print(json.dumps(run_dask(args.samples, args.shards, args.scheduler, args.ca, args.cert, args.key), indent=2))
+    print(
+        json.dumps(
+            run_dask(args.samples, args.shards, args.scheduler, args.ca, args.cert, args.key),
+            indent=2,
+        )
+    )
     return 0
 
 
